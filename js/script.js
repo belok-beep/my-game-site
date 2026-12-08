@@ -866,14 +866,19 @@ async function loadAllGames() {
 }
 
 function applyFilters() {
+    // 1. Проверяем, есть ли на странице контейнер для игр (если нет — мы на clan.html, выходим)
+    const gamesContainer = document.getElementById('games-container');
+    if (!gamesContainer) return;
+
+    // 2. Безопасно получаем значения всех фильтров (через ?. — если элемента нет, вернёт undefined)
     const searchText = document.getElementById('search-input')?.value.toLowerCase().trim() || '';
     const genreFilter = document.getElementById('genre-filter')?.value || '';
     const ratingFilter = parseFloat(document.getElementById('rating-filter')?.value) || 0;
     const sortFilter = document.getElementById('sort-filter')?.value || 'default';
-    
+
     let filtered = [...allGames];
     
-    // 2. Поиск по названию ИЛИ жанру
+    // 3. Поиск по названию ИЛИ жанру
     if (searchText) {
         filtered = filtered.filter(function (game) {
             return game.title.toLowerCase().includes(searchText) || 
@@ -881,17 +886,17 @@ function applyFilters() {
         });
     }
     
-    // Фильтр по жанру
+    // 4. Фильтр по жанру
     if (genreFilter) {
         filtered = filtered.filter(g => g.genre === genreFilter);
     }
     
-    // Фильтр по рейтингу
+    // 5. Фильтр по рейтингу
     if (ratingFilter > 0) {
         filtered = filtered.filter(g => parseFloat(g.rating) >= ratingFilter);
     }
     
-    // Сортировка
+    // 6. Сортировка
     switch (sortFilter) {
         case 'rating-desc':
             filtered.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
@@ -907,7 +912,12 @@ function applyFilters() {
             break;
     }
     
-    document.getElementById('results-count').textContent = `Найдено: ${filtered.length}`;
+    // 7. Обновляем счётчик (с проверкой, существует ли элемент)
+    const resultsCount = document.getElementById('results-count');
+    if (resultsCount) {
+        resultsCount.textContent = `Найдено: ${filtered.length}`;
+    }
+    
     renderGames(filtered);
     
     console.log('🔍 Фильтры применены. Найдено:', filtered.length);
